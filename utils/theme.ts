@@ -1,0 +1,39 @@
+// theme.ts
+export const theme = {
+  colors: {
+    primary: "#4ADE80",   // green success
+    secondary: "#60A5FA", // calm blue
+    accent: "#FBBF24",    // motivating yellow
+
+    background: "#F9FAFB",  // light gray
+    card: "#FFFFFF",        // elevated background
+    border: "#E5E7EB",      // divider
+
+    text: "#111827",        // main text
+    textMuted: "#6B7280",   // secondary text
+
+    success: "#22C55E", // darker green for states
+    error: "#EF4444",   // danger / error
+  },
+  spacing: {
+    xs: 4,
+    sm: 8,
+    md: 16,
+    lg: 24,
+    xl: 32,
+  },
+  radius: {
+    sm: 6,
+    md: 12,
+    lg: 20,
+    full: 9999,
+  },
+  fontSize: {
+    xs: 12,
+    sm: 14,
+    md: 16,
+    lg: 20,
+    xl: 24,
+    "2xl": 30,
+  },
+};
