@@ -1,6 +1,14 @@
+import { useAuth } from "@/hooks/auth-context";
 import { Text, View } from "react-native";
+import { Button } from "react-native-paper";
 
 export default function Index() {
+  const { signOut } = useAuth();
+
+  const handleSignOut = async () => {
+    await signOut();
+  }
+
   return (
     <View
       style={{
@@ -10,6 +18,9 @@ export default function Index() {
       }}
     >
       <Text>Edit app/index.tsx to edit this screen.</Text>
+      <Button mode="contained" onPress={handleSignOut}>
+        Sign Out
+      </Button>
     </View>
   );
 }

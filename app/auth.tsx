@@ -8,12 +8,19 @@ import {
 import { Button, TextInput } from "react-native-paper";
 import React, { useState } from "react";
 import { theme } from "@/utils/theme";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { useAuth } from "@/hooks/auth-context";
+import { useRouter } from "expo-router";
 
 const AuthScreen = () => {
   const [isSignUp, setIsSignUp] = useState<boolean>(false);
   const [email, setEmail] = useState<string>("");
   const [password, setPassword] = useState<string>("");
+  const [isLoading, setIsLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
+
+  const { signUp, signIn } = useAuth();
+  const router = useRouter();
 
   const handleAuth = async () => {
     if (!email || !password) {
@@ -21,14 +28,37 @@ const AuthScreen = () => {
       return;
     }
 
-    if(password.length < 6) {
+    if (password.length < 6) {
       setError("Password must be at least 6 characters long.");
       return;
     }
 
-    
-
     setError(null);
+    setIsLoading(true);
+
+    try {
+      if (isSignUp) {
+        const signUpError = await signUp(email, password);
+        if (signUpError) {
+          setError(signUpError);
+        }
+      } else {
+        const signInError = await signIn(email, password);
+        if (signInError) {
+          setError(signInError);
+        } else {
+          router.push("/");
+        }
+      }
+    } catch (err) {
+      if (err instanceof Error) {
+        setError(err.message);
+      } else {
+        setError("An unexpected error occurred.");
+      }
+    } finally {
+      setIsLoading(false);
+    }
   }
 
   const handleSwitchMode = () => {
@@ -36,76 +66,79 @@ const AuthScreen = () => {
   };
 
   return (
-    <KeyboardAvoidingView
-      style={styles.container}
-      behavior={Platform.OS === "ios" ? "padding" : "height"}
-    >
-      <View style={styles.inner}>
-        <Text style={styles.title}>
-          {isSignUp ? "Create Account" : "Welcome Back 👋"}
-        </Text>
-        <Text style={styles.subtitle}>
-          {isSignUp
-            ? "Sign up to start building better habits."
-            : "Sign in to continue your journey."}
-        </Text>
+    <SafeAreaView style={styles.container}>
+      <KeyboardAvoidingView
+        style={styles.container}
+        behavior={Platform.OS === "ios" ? "padding" : "height"}
+      >
+        <View style={styles.inner}>
+          <Text style={styles.title}>
+            {isSignUp ? "Create Account" : "Welcome Back 👋"}
+          </Text>
+          <Text style={styles.subtitle}>
+            {isSignUp
+              ? "Sign up to start building better habits."
+              : "Sign in to continue your journey."}
+          </Text>
 
-        <View style={styles.form}>
-          <TextInput
-            label="Email"
-            autoCapitalize="none"
-            keyboardType="email-address"
-            placeholder="example@gmail.com"
-            mode="outlined"
-            style={styles.input}
-            outlineColor={theme.colors.border}
-            activeOutlineColor={theme.colors.primary}
-            placeholderTextColor={theme.colors.textMuted}
-            onChangeText={setEmail}
-          />
+          <View style={styles.form}>
+            <TextInput
+              label="Email"
+              autoCapitalize="none"
+              keyboardType="email-address"
+              placeholder="example@gmail.com"
+              mode="outlined"
+              style={styles.input}
+              outlineColor={theme.colors.border}
+              activeOutlineColor={theme.colors.primary}
+              placeholderTextColor={theme.colors.textMuted}
+              onChangeText={setEmail}
+            />
 
-          <TextInput
-            label="Password"
-            secureTextEntry
-            autoCapitalize="none"
-            placeholder="••••••••"
-            mode="outlined"
-            style={styles.input}
-            outlineColor={theme.colors.border}
-            activeOutlineColor={theme.colors.primary}
-            placeholderTextColor={theme.colors.textMuted}
-            onChangeText={setPassword}
-          />
+            <TextInput
+              label="Password"
+              secureTextEntry
+              autoCapitalize="none"
+              placeholder="••••••••"
+              mode="outlined"
+              style={styles.input}
+              outlineColor={theme.colors.border}
+              activeOutlineColor={theme.colors.primary}
+              placeholderTextColor={theme.colors.textMuted}
+              onChangeText={setPassword}
+            />
 
             {error && (
-                <Text style={{ color: theme.colors.error }}>
+              <Text style={{ color: theme.colors.error }}>
                 {error}
-                </Text>
+              </Text>
             )}
 
-          <Button
-            mode="contained"
-            style={styles.primaryBtn}
-            contentStyle={{ paddingVertical: 8 }}
-            buttonColor={theme.colors.primary}
-            textColor="#fff"
-            onPress={handleAuth}
-          >
-            {isSignUp ? "Sign Up" : "Sign In"}
-          </Button>
-
-          <Text style={styles.switchText}>
-            {isSignUp ? "Already have an account? " : "Don’t have an account? "}
-            <Text
-              style={styles.switchLink}
-              onPress={handleSwitchMode}
+            <Button
+              mode="contained"
+              style={styles.primaryBtn}
+              contentStyle={{ paddingVertical: 8 }}
+              buttonColor={theme.colors.primary}
+              textColor="#fff"
+              onPress={handleAuth}
+              loading={isLoading}
             >
-              {isSignUp ? "Sign In" : "Sign Up"}
+              {isSignUp ? "Sign Up" : "Sign In"}
+            </Button>
+
+            <Text style={styles.switchText}>
+              {isSignUp ? "Already have an account? " : "Don’t have an account? "}
+              <Text
+                style={styles.switchLink}
+                onPress={handleSwitchMode}
+              >
+                {isSignUp ? "Sign In" : "Sign Up"}
+              </Text>
             </Text>
-          </Text>
+          </View>
         </View>
-      </View>
-    </KeyboardAvoidingView>
+      </KeyboardAvoidingView>
+    </SafeAreaView>
   );
 };
 

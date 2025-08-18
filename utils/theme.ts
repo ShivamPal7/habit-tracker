@@ -37,3 +37,35 @@ export const theme = {
     "2xl": 30,
   },
 };
+
+export const enhancedTheme = {
+  ...theme,
+  shadows: {
+    small: {
+      shadowColor: theme.colors.text,
+      shadowOffset: { width: 0, height: 1 },
+      shadowOpacity: 0.05,
+      shadowRadius: 2,
+      elevation: 1,
+    },
+    medium: {
+      shadowColor: theme.colors.text,
+      shadowOffset: { width: 0, height: 2 },
+      shadowOpacity: 0.1,
+      shadowRadius: 4,
+      elevation: 3,
+    },
+    large: {
+      shadowColor: theme.colors.text,
+      shadowOffset: { width: 0, height: 4 },
+      shadowOpacity: 0.15,
+      shadowRadius: 8,
+      elevation: 5,
+    },
+  },
+  gradients: {
+    primary: [theme.colors.primary, theme.colors.success],
+    secondary: [theme.colors.secondary, '#3B82F6'],
+    accent: [theme.colors.accent, '#F59E0B'],
+  },
+};
