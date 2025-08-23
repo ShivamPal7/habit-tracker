@@ -125,4 +125,24 @@ export const LayoutStyle = StyleSheet.create({
     marginTop: theme.spacing.xs,
     textAlign: 'center',
   },
+  headerLeftContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginLeft: 16,
+  },
+  profileHeaderText: {
+    fontSize: theme.fontSize.lg,
+    fontWeight: '700',
+    color: theme.colors.text,
+    marginLeft: theme.spacing.sm,
+  },
+  profileHeaderIcon: {
+    marginRight: theme.spacing.md,
+    borderRadius: theme.radius.full,
+  },  
+  profileHeaderButton: {
+    marginRight: theme.spacing.md,
+    borderRadius: theme.radius.full,
+    padding: 4,
+  },
 });

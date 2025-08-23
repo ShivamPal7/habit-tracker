@@ -3,18 +3,18 @@ import { View, StyleSheet, TouchableOpacity, Text } from "react-native";
 import { BlurView } from "expo-blur";
 import { Ionicons } from "@expo/vector-icons";
 import { theme } from "../../utils/theme";
-import { LayoutStyle as styles} from "@/styles/layout.style";
+import { LayoutStyle as styles } from "@/styles/layout.style";
 
 const FloatingAddButton = () => {
   const router = useRouter();
-  
+
   const handlePress = () => {
     router.push('/add-habit');
   };
 
   return (
-    <TouchableOpacity 
-      style={styles.floatingButtonContainer} 
+    <TouchableOpacity
+      style={styles.floatingButtonContainer}
       onPress={handlePress}
       activeOpacity={0.8}
     >
@@ -33,6 +33,12 @@ const FloatingAddButton = () => {
 };
 
 export default function TabsLayout() {
+  const router = useRouter();
+
+  const handleProfilePress = () => {
+    router.push('/profile');
+  };
+
   return (
     <>
       <Tabs
@@ -55,66 +61,89 @@ export default function TabsLayout() {
           headerShadowVisible: false,
         }}
       >
-        <Tabs.Screen 
-          name="index" 
-          options={{ 
+        <Tabs.Screen
+          name="index"
+          options={{
             title: "Today's Habits",
             tabBarLabel: "Today",
             tabBarIcon: ({ focused, color, size }) => (
               <View style={[styles.iconContainer, focused && styles.iconContainerFocused]}>
-                <Ionicons 
-                  name={focused ? "today" : "today-outline"} 
-                  size={20} 
-                  color={color} 
+                <Ionicons
+                  name={focused ? "today" : "today-outline"}
+                  size={20}
+                  color={color}
                 />
               </View>
             ),
             headerRight: () => (
-              <TouchableOpacity style={styles.headerButton}>
+              <TouchableOpacity style={styles.headerButton} onPress={handleProfilePress}>
                 <Ionicons name="person-circle-outline" size={32} color={theme.colors.text} />
               </TouchableOpacity>
             ),
-          }} 
+          }}
         />
-        
-        <Tabs.Screen 
-          name="add-habit" 
-          options={{ 
+
+        <Tabs.Screen
+          name="add-habit"
+          options={{
             title: "Add New Habit",
             tabBarLabel: "", // Hidden label for middle tab
             tabBarIcon: () => null, // Hidden icon, replaced by floating button
             tabBarButton: () => null, // Disable default tab button
             headerRight: () => (
-              <TouchableOpacity style={styles.headerButton}>
+              <TouchableOpacity style={styles.headerButton} onPress={handleProfilePress}>
                 <Ionicons name="person-circle-outline" size={32} color={theme.colors.text} />
               </TouchableOpacity>
             ),
-          }} 
+          }}
         />
-        
-        <Tabs.Screen 
-          name="streaks" 
-          options={{ 
+
+        <Tabs.Screen
+          name="streaks"
+          options={{
             title: "Your Streaks",
             tabBarLabel: "Streaks",
             tabBarIcon: ({ focused, color, size }) => (
               <View style={[styles.iconContainer, focused && styles.iconContainerFocused]}>
-                <Ionicons 
-                  name={focused ? "flame" : "flame-outline"} 
-                  size={20} 
-                  color={color} 
+                <Ionicons
+                  name={focused ? "flame" : "flame-outline"}
+                  size={20}
+                  color={color}
                 />
               </View>
             ),
             headerRight: () => (
-              <TouchableOpacity style={styles.headerButton}>
+              <TouchableOpacity style={styles.headerButton} onPress={handleProfilePress}>
                 <Ionicons name="person-circle-outline" size={32} color={theme.colors.text} />
               </TouchableOpacity>
             ),
-          }} 
+          }}
+        />
+
+        <Tabs.Screen
+          name="profile"
+          options={{
+            title: "Profile",
+            href: null,
+            headerLeft: () => (
+              <View style={styles.headerLeftContainer}>
+                <TouchableOpacity style={styles.profileHeaderIcon} onPress={() => router.back()}>
+                  <Ionicons name="arrow-back" size={24} color={theme.colors.text} />
+                </TouchableOpacity>
+                <Text style={styles.profileHeaderText}>Profile</Text>
+              </View>
+            ),
+            headerRight: () => (
+              <TouchableOpacity style={styles.profileHeaderButton}>
+                <Ionicons name="create-outline" size={28} color={theme.colors.text} />
+              </TouchableOpacity>
+            ),
+            headerTitle: "",
+            
+          }}
         />
       </Tabs>
-      
+
       {/* Floating Add Button */}
       <FloatingAddButton />
     </>
