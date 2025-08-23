@@ -143,7 +143,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
                 return null;
             }
 
-            console.log("Current User:", data.user);
             return data.user;
         } catch (error) {
             if (error instanceof Error) {

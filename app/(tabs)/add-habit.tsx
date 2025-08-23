@@ -3,6 +3,8 @@ import React, { useState } from 'react';
 import { Button, SegmentedButtons, TextInput, Text } from 'react-native-paper';
 import { theme } from '@/utils/theme';
 import { useAuth } from '@/hooks/auth-context';
+import { supabase } from '@/lib/supabase';
+import { useRouter } from 'expo-router';
 
 const FREQUENCY_OPTIONS = [
     { label: 'Daily', value: 'daily' },
@@ -14,14 +16,53 @@ const AddHabitScreen = () => {
     const [frequency, setFrequency] = useState('daily');
     const [habitName, setHabitName] = useState('');
     const [description, setDescription] = useState('');
+    const [isLoading, setIsLoading] = useState(false);
+    const [error, setError] = useState<string | null>(null);
 
     const { user } = useAuth();
+    const router = useRouter();
 
-    const handleSubmit = () => {
+    const handleSubmit = async () => {
         if (!user) return;
 
-        
-    };
+        if (!habitName.trim()) {
+            setError('Habit name is required.');
+            return;
+        }
+
+        if (!description.trim()) {
+            setError('Description is required.');
+            return;
+        }
+
+        try {
+            setIsLoading(true);
+            const { error } = await supabase.from('habits').insert({
+                user_id: user.id,
+                title: habitName,
+                description: description,
+                frequency: frequency,
+            });
+
+            if (error) {
+                console.error('Error:', error);
+                setError(error.message);
+            } else {
+                setHabitName('');
+                setDescription('');
+                setFrequency('daily');
+
+                router.back();
+            }
+
+        } catch (err) {
+            console.error('Error adding habit:', err);
+            setError('Failed to add habit. Please try again.');
+        }
+        finally {
+            setIsLoading(false);
+        };
+    }
 
     return (
         <KeyboardAvoidingView
@@ -83,6 +124,13 @@ const AddHabitScreen = () => {
                     style={styles.frequencyButton}
                 />
 
+                {/* Error Message */}
+                {error && (
+                    <Text style={{ color: theme.colors.error, marginBottom: theme.spacing.md }}>
+                        {error}
+                    </Text>
+                )}
+
                 {/* Add Button */}
                 <Button
                     mode="contained"
@@ -92,6 +140,7 @@ const AddHabitScreen = () => {
                     textColor="#fff"
                     onPress={handleSubmit}
                     labelStyle={{ fontSize: theme.fontSize.md, fontWeight: "600" }}
+                    loading={isLoading}
                 >
                     Add Habit
                 </Button>
@@ -108,7 +157,7 @@ const styles = StyleSheet.create({
         justifyContent: "center",
     },
     inner: {
-        marginTop: -60,
+        marginTop: -80,
     },
     header: {
         fontSize: theme.fontSize.xl,
@@ -118,7 +167,7 @@ const styles = StyleSheet.create({
         textAlign: "center",
     },
     input: {
-        marginBottom: theme.spacing.md,
+        marginBottom: theme.spacing.sm,
         backgroundColor: theme.colors.card,
     },
     label: {
@@ -130,13 +179,13 @@ const styles = StyleSheet.create({
     },
     frequencyButton: {
         marginTop: theme.spacing.sm,
-        marginBottom: theme.spacing.lg,
+        marginBottom: theme.spacing.sm,
         borderRadius: theme.radius.md,
     },
     button: {
         borderRadius: theme.radius.md,
         elevation: 2,
-        marginTop: theme.spacing.md,
+        marginTop: theme.spacing.lg,
     },
 });
 
